@@ -1,0 +1,20 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  test:
+    name: Host tests and firmware build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # rust-toolchain.toml is picked up automatically; rustup installs the
+      # pinned nightly (and ARM target) on first run.
+      - name: Host unit tests
+        run: cargo test-host
+      - name: Build firmware
+        run: cargo build --release
