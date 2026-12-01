@@ -11,6 +11,7 @@ ELRS radio ~~2.4 GHz~~> RadioMaster RP2 ──CRSF UART──> RP2350 ──USB 
 - Channels 9–16 → 8 buttons (pressed above mid-high, so a 3-position switch's centre is "off")
 - Link loss (no RC frame for 250 ms) → sticks centred and buttons released
 - Onboard LED (GPIO25) lit while the link is up
+- GPIO2/GPIO3 reserved to put the receiver in its bootloader for future USB flashing (see [hardware](docs/hardware.md))
 
 Derived from [helicopter-collective](https://github.com/geoff-coppertop/helicopter-collective).
 

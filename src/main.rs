@@ -14,7 +14,7 @@ use defmt::{info, warn};
 use embassy_executor::Spawner;
 use embassy_futures::select::{Either, select};
 use embassy_rp::bind_interrupts;
-use embassy_rp::gpio::{Level, Output};
+use embassy_rp::gpio::{Input, Level, Output, Pull};
 use embassy_rp::peripherals::{UART0, USB};
 use embassy_rp::uart::{BufferedInterruptHandler, BufferedUart, Config as UartConfig};
 use embassy_rp::usb::{Driver as UsbDriver, InterruptHandler as UsbIrq};
@@ -56,6 +56,13 @@ async fn main(spawner: Spawner) {
     info!("elrs-usb-bridge start");
     let p = embassy_rp::init(Default::default());
     let mut led = Output::new(p.PIN_25, Level::Low);
+
+    // Receiver programming lines (see docs/hardware.md). PWR_ON is active low:
+    // the receiver's P-MOSFET only conducts while GPIO3 is driven low, so this
+    // must be held for the life of the program. BOOT stays hi-Z (an input with
+    // no pull) until UART flashing is implemented; it must never be driven high.
+    let _receiver_power = Output::new(p.PIN_3, Level::Low);
+    let _receiver_boot = Input::new(p.PIN_2, Pull::None);
 
     // ── USB HID joystick ──────────────────────────────────────────────────────
     let driver = UsbDriver::new(p.USB, Irqs);
