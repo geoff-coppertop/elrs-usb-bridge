@@ -28,9 +28,19 @@ along the edge, starting from the antenna end:
 | 4 "FC Gnd" | Ground | GND (pin 38) | Common ground is required. |
 | 5 "BOOT" | ESP bootloader strap | GPIO2 (pin 4) | See programming lines below. |
 
-> Confirm pad 1 vs pad 2 against the PCB or RadioMaster's pinout text before powering up:
-> the photo labels give the FC side, which is easy to read backwards. If no data arrives,
-> swap the two data wires (harmless at 3.3 V).
+RadioMaster's RP2 user manual labels the same four edge pads, in the order above, as
+**RX, TX, 5V, G** (the receiver's own function: pad 1 is the receiver's RX input, pad 2 its
+TX output), which matches this table. The manual also shows:
+
+- The four wire pads are castellated (half-holes) along one 11 mm edge of the 13 mm x 11 mm
+  board (about 7 mm thick including the ceramic antenna), so the RP2 can be soldered flat
+  onto matching pads or wired by hand. The pad pitch looks like 2.54 mm in the drawing, but
+  that is an estimate: measure the real board with calipers before making a footprint.
+- BOOT is a separate round pad on the top side, beside pad 4. The manual says to short it to
+  GND while powering on to enter firmware-upgrade mode, which is exactly what GPIO2 and the
+  power switch below do.
+
+If no CRSF data arrives on first power-up, swap the two data wires (harmless at 3.3 V).
 
 ```
    RadioMaster RP2                 Pico 2 (RP2350)
