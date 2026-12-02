@@ -27,8 +27,8 @@ Not checked, and things you must do in KiCad:
 - The symbols and footprints are simplified copies written for this board, not the
   official library parts. Compare the **Pico 2 footprint** (40 THT pads, 2.54 mm pitch, 17.78 mm
   row spacing), the **SOT-23 pinout of your real MOSFET** (the design assumes
-  pin 1 = gate, 2 = source, 3 = drain, as on the AO3401A), and the **capacitor
-  footprint** against the actual parts.
+  pin 1 = gate, 2 = source, 3 = drain, as on the AO3401A), and the **0805
+  capacitor footprint** against the actual parts.
 - Run ERC and DRC. Expect an ERC warning about missing power flags on GND.
 - Route the board. Placement puts everything on the Pico's left side; **VBUS exists only on
   the right-hand column**, so one VBUS connection must cross the module (route it on B.Cu
@@ -40,14 +40,14 @@ Not checked, and things you must do in KiCad:
 | Net | Connections |
 |---|---|
 | VBUS | Pico 2 VBUS (pin 40), Q1 source, R1 |
-| GND | Pico 2 GND (pin 38), RP2 pad 4 (G), C1 −, J1 pin 4 |
+| GND | Pico 2 GND (pin 38), RP2 pad 4 (G), C1 pin 2, J1 pin 4 |
 | GP0 | Pico 2 GP0 (pin 1), R2 |
 | RP2_RX | R2, RP2 pad 1 (RX) / J1 pin 1 |
 | GP1 | Pico 2 GP1 (pin 2), RP2 pad 2 (TX) / J1 pin 2 |
 | GP2 | Pico 2 GP2 (pin 4), R3 |
 | RP2_BOOT | R3, RP2 BOOT pad / J1 pin 5 |
 | GP3 | Pico 2 GP3 (pin 5), Q1 gate, R1 (other end to VBUS) |
-| RP2_5V | Q1 drain, RP2 pad 3 (5V) / J1 pin 3, C1 + |
+| RP2_5V | Q1 drain, RP2 pad 3 (5V) / J1 pin 3, C1 pin 1 |
 
 ## Parts
 
@@ -58,7 +58,7 @@ Not checked, and things you must do in KiCad:
 | R1 | 10 kΩ | Gate pull-up to VBUS: Q1 is off unless GP3 is driven low |
 | R2 | 1 kΩ | Series resistor on GP0 → RP2 RX (see below) |
 | R3 | 1 kΩ | Series resistor on GP2 → BOOT |
-| C1 | 100 µF, ≥10 V | Supply bulk capacitor near the receiver |
+| C1 | 22 µF X5R ceramic, ≥10 V, 0805 | Supply bulk capacitor near the receiver (about 10–15 µF effective at 5 V) |
 | J1 | 5-pin 2.54 mm header (RX, TX, 5V, G, BOOT) | Attach the RP2 by short wires |
 
 ## Design points
@@ -70,7 +70,8 @@ Not checked, and things you must do in KiCad:
 - **Q1 orientation matters.** With the source on VBUS, the body diode is reverse-biased
   whenever the board is powered, so Q1 really switches the rail off.
 - **C1 inrush:** the capacitor charges through Q1 at every power-on. That's fine at this size,
-  but don't enlarge it much without a gate slew-rate resistor.
+  but don't enlarge it much without a gate slew-rate resistor. Ceramics lose capacity under DC
+  bias, so keep the voltage rating at 10 V or higher.
 - **Keep the RP2 antenna clear.** Place J1 at a board edge, with no copper or wiring near
   the ceramic antenna end, and away from the Pico's USB connector.
 - **Mounting the RP2:** the manual shows four castellated edge pads plus a top-side BOOT pad

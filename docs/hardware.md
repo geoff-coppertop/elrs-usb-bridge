@@ -57,7 +57,7 @@ If no CRSF data arrives on first power-up, swap the two data wires (harmless at 
 
 Notes:
 - Logic is 3.3 V on both sides; no level shifter needed.
-- A ~100 µF capacitor across 5V/GND near the receiver helps if you see resets.
+- A ~22 µF ceramic capacitor (0805, ≥10 V) across 5V/GND near the receiver helps if you see resets.
 - Keep the receiver's antenna away from the USB cable and the board.
 - GPIO20/21 are left free (the helicopter-collective firmware uses them for I2C).
 - First-time setup: the receiver must already be bound to your transmitter (standard ELRS

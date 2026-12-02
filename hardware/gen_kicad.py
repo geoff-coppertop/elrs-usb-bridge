@@ -46,7 +46,7 @@ PARTS = {
     "R2": ("Device:R", "1k", "ELRS:R_0603"),
     "R3": ("Device:R", "1k", "ELRS:R_0603"),
     "Q1": ("Device:Q_PMOS_GSD", "AO3401A", "ELRS:SOT-23"),
-    "C1": ("Device:CP", "100u 10V", "ELRS:CP_Radial_D6.3_P2.5"),
+    "C1": ("Device:C", "22u 10V X5R", "ELRS:C_0805"),
     "J1": ("Connector_Generic:Conn_01x05", "RP2 receiver", "ELRS:PinHeader_1x05_P2.54"),
 }
 
@@ -80,9 +80,9 @@ SYMBOLS = {
         "ref_at": (2.032, 0),
         "val_at": (-2.032, 0),
     },
-    "Device:CP": {
-        "pins": {"1": ("+", 0.0, 3.81, 270, "passive"), "2": ("-", 0.0, -3.81, 90, "passive")},
-        "body": [("rectangle", -2.032, 0.762, 2.032, -0.762)],
+    "Device:C": {
+        "pins": {"1": ("~", 0.0, 3.81, 270, "passive"), "2": ("~", 0.0, -3.81, 90, "passive")},
+        "body": [("rectangle", -2.032, 0.508, 2.032, -0.508)],
         "ref_at": (3.048, 0),
         "val_at": (-3.048, 0),
     },
@@ -112,7 +112,7 @@ SYMBOLS = {
 
 REF_LETTER = {
     "Device:R": "R",
-    "Device:CP": "C",
+    "Device:C": "C",
     "Device:Q_PMOS_GSD": "Q",
     "Connector_Generic:Conn_01x05": "J",
     "ELRS:Pico2_Subset": "U",
@@ -298,13 +298,12 @@ def footprint(ref: str) -> str:
             pad(ref, "3", "roundrect", 0.0, -0.95, rot, 0.9, 0.8),
         ]
         court = (-1.8, -1.6, 1.8, 1.6)
-    elif fp == "ELRS:CP_Radial_D6.3_P2.5":
+    elif fp == "ELRS:C_0805":
         pads = [
-            pad(ref, "1", "rect", -1.25, 0, rot, 1.6, 1.6, 0.8),
-            pad(ref, "2", "circle", 1.25, 0, rot, 1.6, 1.6, 0.8),
+            pad(ref, "1", "roundrect", -0.95, 0, rot, 1.0, 1.45),
+            pad(ref, "2", "roundrect", 0.95, 0, rot, 1.0, 1.45),
         ]
-        court = (-3.4, -3.4, 3.4, 3.4)
-        silk_rect = (-3.15, -3.15, 3.15, 3.15)
+        court = (-1.7, -0.95, 1.7, 0.95)
     elif fp == "ELRS:PinHeader_1x05_P2.54":
         pads = [
             pad(ref, str(n + 1), "rect" if n == 0 else "circle", 0, n * 2.54, rot, 1.7, 1.7, 1.0)
@@ -323,7 +322,7 @@ def footprint(ref: str) -> str:
         court = (-10.5, -25.5, 10.5, 25.5)
         silk_rect = (-10.5, -25.5, 10.5, 25.5)
 
-    attr = "smd" if fp in ("ELRS:R_0603", "ELRS:SOT-23") else "through_hole"
+    attr = "smd" if fp in ("ELRS:R_0603", "ELRS:SOT-23", "ELRS:C_0805") else "through_hole"
     lines = [
         f'  (footprint "{fp}" (layer "F.Cu") (uuid "{uid(f"fp-{ref}")}") {at}',
         f"    (attr {attr})",
