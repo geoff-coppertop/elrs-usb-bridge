@@ -20,6 +20,7 @@ Derived from [helicopter-collective](https://github.com/geoff-coppertop/helicopt
 - [Hardware, wiring & memory layout](docs/hardware.md)
 - [Development — build, debug, test](docs/development.md)
 - [Architecture](docs/architecture.md)
+- [Carrier PCB design notes](docs/pcb.md)
 
 ## Quick start
 
