@@ -1,9 +1,39 @@
 # Carrier PCB design notes
 
 Draft for a small carrier board: a Pico 2 on headers, the RP2 receiver, and the power switch
-for bootloader entry. This is a text design (netlist, parts, constraints), not KiCad files:
-no KiCad was available when this was written, so nothing here has been through ERC/DRC or
-a footprint check. Review it in KiCad before ordering.
+for bootloader entry.
+
+## KiCad files
+
+`hardware/` holds a KiCad 8 schematic, a placed (unrouted) board, and the script that writes
+them. The netlist in `hardware/gen_kicad.py` is the source of truth; edit it and run
+`python3 hardware/gen_kicad.py` to regenerate the three KiCad files.
+
+**Status: generated, never opened in KiCad.** KiCad wasn't available when these were written,
+so nothing has been through ERC/DRC. What was checked, using the
+[kicad-happy](https://github.com/aklofas/kicad-happy) analyzers (pure Python):
+
+- Both files parse, and the analyzed schematic netlist matches the table below exactly
+  (9 nets, no unconnected pins, no multi-driver nets, no single-pin nets).
+- The analyzer recognises Q1 as a P-MOSFET whose gate has a 10 kΩ pull-up to VBUS.
+- Findings that remain are expected for this stage: no MPNs or datasheets on any part
+  (so nothing is "datasheet-verified"), no ESD protection on the header, and every net
+  unrouted.
+- It also notes the Pico's USB end sits exactly on the board edge. That is deliberate:
+  the board outline has a notch so the USB plug and cable have room.
+
+Not checked, and things you must do in KiCad:
+
+- The symbols and footprints are simplified copies written for this board, not the
+  official library parts. Compare the **Pico 2 footprint** (40 THT pads, 2.54 mm pitch, 17.78 mm
+  row spacing), the **SOT-23 pinout of your real MOSFET** (the design assumes
+  pin 1 = gate, 2 = source, 3 = drain, as on the AO3401A), and the **capacitor
+  footprint** against the actual parts.
+- Run ERC and DRC. Expect an ERC warning about missing power flags on GND.
+- Route the board. Placement puts everything on the Pico's left side; **VBUS exists only on
+  the right-hand column**, so one VBUS connection must cross the module (route it on B.Cu
+  under the Pico).
+- Measure the real RP2 and Pico 2 before ordering.
 
 ## Netlist
 
