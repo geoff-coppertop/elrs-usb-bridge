@@ -16,25 +16,31 @@
 
 ## Wiring
 
-> **Verify the RP2's pad labels and supply voltage against RadioMaster's documentation
-> or the PCB silkscreen before powering it.** They are not confirmed from this repo.
+The RP2 has five pads. RadioMaster's photo labels the four wire pads by the *flight
+controller* pin each one connects to; the RP2350 plays the flight controller here. Pad order
+along the edge, starting from the antenna end:
 
-| RP2 pad | RP2350 board | Notes |
-|---|---|---|
-| 5V | VBUS (Pico 2 pin 40) | USB 5 V. Don't use 3V3 unless the receiver's spec allows it. |
-| GND | GND (Pico 2 pin 38) | Common ground is required. |
-| TX | GPIO1 / UART0 RX (pin 2) | Receiver TX goes to MCU RX. This carries the RC data. |
-| RX | GPIO0 / UART0 TX (pin 1) | Optional; unused by the current firmware. |
+| Pad (photo label) | Receiver function | RP2350 board | Notes |
+|---|---|---|---|
+| 1 "FC Tx" | Receiver RX (input) | GPIO0 / UART0 TX (pin 1) | Optional; unused by the current firmware. |
+| 2 "FC Rx" | Receiver TX (CRSF out) | GPIO1 / UART0 RX (pin 2) | Carries the RC data. |
+| 3 "FC 5V" | 5 V supply | VBUS (pin 40), via the MOSFET switch below | Don't use 3V3 unless the receiver's spec allows it. |
+| 4 "FC Gnd" | Ground | GND (pin 38) | Common ground is required. |
+| 5 "BOOT" | ESP bootloader strap | GPIO2 (pin 4) | See programming lines below. |
+
+> Confirm pad 1 vs pad 2 against the PCB or RadioMaster's pinout text before powering up:
+> the photo labels give the FC side, which is easy to read backwards. If no data arrives,
+> swap the two data wires (harmless at 3.3 V).
 
 ```
    RadioMaster RP2                 Pico 2 (RP2350)
   ┌──────────────┐               ┌────────────────────┐
-  │          5V ─┼───────────────┼─ VBUS   (pin 40)   │
-  │         GND ─┼───────────────┼─ GND    (pin 38)   │
-  │          TX ─┼───────────────┼─ GP1    (pin 2)    │   UART0 RX
-  │          RX ─┼───────────────┼─ GP0    (pin 1)    │   UART0 TX
-  └──────────────┘               │                    │
-                                 │       micro-USB ───┼──> PC (power + HID)
+  │ 1 FC Tx ─────┼───────────────┼─ GP0    (pin 1)    │   UART0 TX
+  │ 2 FC Rx ─────┼───────────────┼─ GP1    (pin 2)    │   UART0 RX
+  │ 3 FC 5V ─────┼── Q1 ─────────┼─ VBUS   (pin 40)   │   (see switch below)
+  │ 4 FC Gnd ────┼───────────────┼─ GND    (pin 38)   │
+  │ 5 BOOT ──────┼───────────────┼─ GP2    (pin 4)    │
+  └──────────────┘               │       micro-USB ───┼──> PC (power + HID)
                                  │  SWD ──────────────┼──> Debug Probe (dev only)
                                  └────────────────────┘
 ```
@@ -56,8 +62,8 @@ hard to add later; the passthrough firmware itself is not written yet.
 
 | Signal | RP2350 | Receiver | Behaviour |
 |---|---|---|---|
-| BOOT | GPIO2 (pin 4) | BOOT pad (ESP GPIO0) | Drive **low** to request bootloader; otherwise leave **hi-Z**. Never drive high. |
-| PWR_ON | GPIO3 (pin 5) | via P-MOSFET on the 5V line | Drive **low** = receiver powered; hi-Z = off. Never drive high. |
+| BOOT | GPIO2 (pin 4) | pad 5 "BOOT" (ESP GPIO0) | Drive **low** to request bootloader; otherwise leave **hi-Z**. Never drive high. |
+| PWR_ON | GPIO3 (pin 5) | pad 3 "FC 5V", via P-MOSFET | Drive **low** = receiver powered; hi-Z = off. Never drive high. |
 
 Flashing sequence (to be implemented): power off (GPIO3 hi-Z) → assert BOOT low →
 power on (GPIO3 low) → wait ≈100 ms → release BOOT → forward USB serial ↔ UART0 → at the
@@ -87,10 +93,8 @@ Parts and notes:
   output: 3.3 V on a 5 V-pulled gate leaves Q1 partly conducting.
 - Firmware drives GP3 low at boot (receiver on). Until Q1 is fitted you can wire the
   receiver's 5V pad straight to VBUS and leave GP3 unconnected.
-- **Find the RP2's BOOT pad before building this.** Many ELRS receivers have a BOOT button
-  or pad near the UART pads; check the PCB and RadioMaster's documentation. If there is
-  no accessible pad, flashing must stay on the receiver's WiFi mode and these two GPIOs can
-  be left unused.
+- The RP2 has a BOOT pad (pad 5, next to Gnd), confirmed from RadioMaster's photo. It has
+  no reset pad, which is why reset is done by switching the 5 V supply.
 - BOOT is ESP GPIO0 and is pulled up on the receiver; GP2 only pulls it down, so there is
   no voltage conflict.
 
